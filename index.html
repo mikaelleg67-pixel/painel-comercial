@@ -306,7 +306,7 @@ body.dark .banner-rules{border-top-color:rgba(255,255,255,.15)}
                   <option value="varejo">Varejo</option>
                   <option value="farma">Farma</option>
                   <option value="eletro">Eletro</option>
-                  <option value="matcon">Matcon</option>
+                  <option value="matcon">Matcon/Bazar</option>
                   <option value="agrovet">Agrovet</option>
                 </select>
               </div>
@@ -611,7 +611,7 @@ body.dark .banner-rules{border-top-color:rgba(255,255,255,.15)}
         </div>
 
         <div class="ref-section">
-          <h3>Matcon</h3>
+          <h3>Matcon/Bazar</h3>
           <table class="ref-table">
             <thead><tr><th>Faixa de Valor</th><th>Avaliação Normal</th><th>PMR ≥ 60 dias</th><th>ICMS Normal</th><th>ICMS + PMR ≥ 60d</th></tr></thead>
             <tbody>
@@ -785,6 +785,7 @@ function getNum(id){
   const raw = (document.getElementById(id)||{value:''}).value.replace(/\./g,'').replace(',','.');
   return parseFloat(raw)||0;
 }
+function dirNome(d){ if(!d) return ''; if(d==='matcon') return 'Matcon/Bazar'; return d.charAt(0).toUpperCase()+d.slice(1); }
 function isIcmsUF(){
   const uf = document.getElementById('uf').value;
   const filialExpEl = document.getElementById('filial-expedicao');
@@ -868,7 +869,7 @@ function getMcMinima(catOverride){
       ? [{min:100000,mc:R.pmr60[0]},{min:50000,mc:R.pmr60[1]},{min:0,mc:R.pmr60[2]}]
       : [{min:100000,mc:R.normal[0]},{min:50000,mc:R.normal[1]},{min:0,mc:R.normal[2]}];
     const t = th.find(x => val >= x.min) || th[th.length-1];
-    return {mc: t.mc, rule:`${dir.toUpperCase()} — UF ICMS${pmr?' + PMR ≥60d':''}`};
+    return {mc: t.mc, rule:`${dirNome(dir).toUpperCase()} — UF ICMS${pmr?' + PMR ≥60d':''}`};
   }
 
   // ── Regras normais por diretoria usando RULES ──
@@ -884,7 +885,7 @@ function getMcMinima(catOverride){
     : [{min:100000,mc:arr[0]},{min:50000,mc:arr[1]},{min:0,mc:arr[2]}];
 
   const t = thresholds.find(x => val >= x.min) || {mc: arr[arr.length-1]};
-  return {mc: t.mc, rule:`${dir.charAt(0).toUpperCase()+dir.slice(1)} — ${pmr?'PMR ≥ 60 dias':'Avaliação Normal'}`};
+  return {mc: t.mc, rule:`${dirNome(dir)} — ${pmr?'PMR ≥ 60 dias':'Avaliação Normal'}`};
 }
 
 function getAlerts(){
@@ -909,7 +910,7 @@ function getAlerts(){
     ? 'FIO/CABO saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): MC mínima de 12%, independente do valor.'
     : 'MC mínima de 7%. FIO/CABO saindo da Filial 1 para GO, PA, ES ou DF (UFs geradoras de crédito): MC mínima de 12%, independente do valor.'});
   if(cat==='telefonia') alerts.push({type:'blue',icon:'ℹ️',title:'Demais Fornecedores (Eletro)',body:'MC orçada abaixo do normal: pode chegar até 1,5% abaixo do orçamento. Mínimo: 5% UF normal / 6% UF ICMS.'});
-  if(dir==='agrovet'&&val>0&&val<10000) alerts.push({type:'blue',icon:'ℹ️',title:'Agrovet — Negociação abaixo de R$10k',body:'Exclusivamente para itens Agrovet. Se misturar com Matcon, seguir a regra normal.'});
+  if(dir==='agrovet'&&val>0&&val<10000) alerts.push({type:'blue',icon:'ℹ️',title:'Agrovet — Negociação abaixo de R$10k',body:'Exclusivamente para itens Agrovet. Se misturar com Matcon/Bazar, seguir a regra normal.'});
   if(mcOrcada>0&&val>0){
     const mcData=getMcMinima();
     if(mcData&&mcOrcada<mcData.mc) alerts.push({type:'red',icon:'🔴',title:'Orçamento com MC abaixo do mínimo',body:`MC orçada (${mcOrcada.toFixed(1)}%) está abaixo do mínimo exigido (${mcData.mc}%). Necessário alinhamento prévio com Josimar/Pamela.`});
@@ -1038,7 +1039,7 @@ function calculate(){
     const filExp = (document.getElementById('filial-expedicao')||{value:''}).value.trim() || '—';
     const filFat = (document.getElementById('filial-faturamento')||{value:''}).value.trim() || '—';
     const rows=[
-      {k:'Diretoria',v:dir?dir.charAt(0).toUpperCase()+dir.slice(1):'—'},
+      {k:'Diretoria',v:dir?dirNome(dir):'—'},
       {k:'Valor',v:val>0?'R$ '+val.toLocaleString('pt-BR',{minimumFractionDigits:2}):'—'},
       {k:'Condição de Pagamento',v:cpLabels[cp]||'—'},
       {k:'UF Destino',v:uf?`${uf}${icms?' ★ ICMS':''}`:'—'},
@@ -1770,7 +1771,7 @@ function exportTxt(){
   t+='   Gerado em: '+new Date().toLocaleString('pt-BR')+'\n';
   t+='===================================================\n\n';
   t+='PARÂMETROS INFORMADOS\n---------------------------------------------------\n';
-  t+='Diretoria:        '+(dir||cat||'—').toUpperCase()+'\n';
+  t+='Diretoria:        '+dirNome(dir||cat||'—').toUpperCase()+'\n';
   t+='Valor:            '+(val>0?'R$ '+val.toLocaleString('pt-BR',{minimumFractionDigits:2}):'—')+'\n';
   t+='Cond. Pagamento:  '+(cpL[cp]||'—')+'\n';
   t+='UF Destino:       '+(uf||'—')+(isIcmsUF()?' [ICMS]':'')+'\n';
@@ -1803,7 +1804,7 @@ function exportReport(){
   const icms=isIcmsUF(),ok=mcData&&mcOf>0?mcOf>=mcData.mc:null;
   const cpL={normal:'Avaliação Normal',pmr60:'PMR >= 60 dias',vendor:'Vendor'};
   const rows=[
-    ['Diretoria',(dir||cat||'—').toUpperCase()],
+    ['Diretoria',dirNome(dir||cat||'—').toUpperCase()],
     ['Valor',val>0?'R$ '+val.toLocaleString('pt-BR',{minimumFractionDigits:2}):'—'],
     ['Condição de Pagamento',cpL[cp]||'—'],
     ['UF Destino',(uf||'—')+(icms?' [ICMS]':'')],
@@ -1926,31 +1927,31 @@ function filterSearch(){
     {cat:'Eletro',title:'Demais Fornecedores (Eletro)',mc:'5%/6%',text:'MC orçada abaixo do normal: até 1,5% abaixo do orçamento. Mínimo absoluto: 5% UF normal, 6% UF ICMS. Se MC orçada já for acima do normal: seguir regra normal.'},
     {cat:'Eletro',title:'Samsung — UF Normal',mc:'5%',text:'MC mínima 5%. UFs normais — sem regra de 1,5% abaixo do orçamento.'},
     {cat:'Eletro',title:'Samsung — UF ICMS (DF/GO/ES/PA)',mc:'6%',text:'MC mínima 6% para Samsung em UFs geradoras de crédito.'},
-    {cat:'Matcon',title:'Avaliação Normal ≥ R$50k',mc:'8%',text:'MC mínima 8%.'},
-    {cat:'Matcon',title:'Avaliação Normal R$20k–R$49k',mc:'9%',text:'MC mínima 9%.'},
-    {cat:'Matcon',title:'Avaliação Normal < R$20k',mc:'10%',text:'MC mínima 10%.'},
-    {cat:'Matcon',title:'PMR ≥60d — ≥ R$50k',mc:'10%',text:'MC mínima 10%.'},
-    {cat:'Matcon',title:'PMR ≥60d — R$20k–R$49k',mc:'11%',text:'MC mínima 11%.'},
-    {cat:'Matcon',title:'PMR ≥60d — < R$20k',mc:'12%',text:'MC mínima 12%.'},
+    {cat:'Matcon/Bazar',title:'Avaliação Normal ≥ R$50k',mc:'8%',text:'MC mínima 8%.'},
+    {cat:'Matcon/Bazar',title:'Avaliação Normal R$20k–R$49k',mc:'9%',text:'MC mínima 9%.'},
+    {cat:'Matcon/Bazar',title:'Avaliação Normal < R$20k',mc:'10%',text:'MC mínima 10%.'},
+    {cat:'Matcon/Bazar',title:'PMR ≥60d — ≥ R$50k',mc:'10%',text:'MC mínima 10%.'},
+    {cat:'Matcon/Bazar',title:'PMR ≥60d — R$20k–R$49k',mc:'11%',text:'MC mínima 11%.'},
+    {cat:'Matcon/Bazar',title:'PMR ≥60d — < R$20k',mc:'12%',text:'MC mínima 12%.'},
     {cat:'Agrovet',title:'Avaliação Normal ≥ R$30k',mc:'8%',text:'MC mínima 8%.'},
     {cat:'Agrovet',title:'Avaliação Normal R$10k–R$29k',mc:'9%',text:'MC mínima 9%.'},
     {cat:'Agrovet',title:'Avaliação Normal R$5k–R$9k',mc:'10%',text:'MC mínima 10%.'},
     {cat:'Agrovet',title:'PMR ≥60d — ≥ R$30k',mc:'10%',text:'MC mínima 10%.'},
     {cat:'Agrovet',title:'PMR ≥60d — R$10k–R$29k',mc:'11%',text:'MC mínima 11%.'},
     {cat:'Agrovet',title:'PMR ≥60d — R$5k–R$9k',mc:'12%',text:'MC mínima 12%.'},
-    {cat:'Agrovet',title:'Abaixo de R$10k — somente Agrovet',mc:'—',text:'Exclusivamente para itens Agrovet. Se misturar com Matcon: seguir regra normal.'},
+    {cat:'Agrovet',title:'Abaixo de R$10k — somente Agrovet',mc:'—',text:'Exclusivamente para itens Agrovet. Se misturar com Matcon/Bazar: seguir regra normal.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro Normal ≥ R$100k',mc:'10%',text:'MC mínima 10%. UFs geradoras de crédito ICMS — Filial 1.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro Normal R$50k–R$99k',mc:'11%',text:'MC mínima 11%.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro Normal < R$50k',mc:'12%',text:'MC mínima 12%.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro PMR ≥60d ≥ R$100k',mc:'11%',text:'MC mínima 11%.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro PMR ≥60d R$50k–R$99k',mc:'12%',text:'MC mínima 12%.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'VAF/Eletro PMR ≥60d < R$50k',mc:'13%',text:'MC mínima 13%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet Normal ≥ R$50k',mc:'10%',text:'MC mínima 10%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet Normal R$20k–R$49k',mc:'11%',text:'MC mínima 11%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet Normal < R$20k',mc:'12%',text:'MC mínima 12%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet PMR ≥60d ≥ R$50k',mc:'11%',text:'MC mínima 11%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet PMR ≥60d R$20k–R$49k',mc:'12%',text:'MC mínima 12%.'},
-    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Agrovet PMR ≥60d < R$20k',mc:'13%',text:'MC mínima 13%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet Normal ≥ R$50k',mc:'10%',text:'MC mínima 10%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet Normal R$20k–R$49k',mc:'11%',text:'MC mínima 11%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet Normal < R$20k',mc:'12%',text:'MC mínima 12%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet PMR ≥60d ≥ R$50k',mc:'11%',text:'MC mínima 11%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet PMR ≥60d R$20k–R$49k',mc:'12%',text:'MC mínima 12%.'},
+    {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet PMR ≥60d < R$20k',mc:'13%',text:'MC mínima 13%.'},
     {cat:'Especiais',title:'Cabos (Lúcio)',mc:'7%',text:'MC mínima 7%.'},
     {cat:'Especiais',title:'Cabos (Lúcio) — Filial 1 → GO, PA, ES, DF',mc:'12%',text:'FIO/CABO saindo da Filial 1 para os estados geradores de crédito GO, PA, ES e DF: MC mínima 12%, independente do valor.'},
     {cat:'Especiais',title:'Amaciantes CIF',mc:'7%',text:'MC mínima 7% CIF. UFs ICMS: 8%.'},
@@ -1972,7 +1973,7 @@ function filterSearch(){
     {cat:'Bonificações',title:'HL Highlight',mc:'3% impacto',text:'Impacto de 3% na margem. Verificar se há promoção maior no Portal de Vendas.'},
   ];
   const catTag={
-    'Varejo/Farma':'tag-blue','Eletro':'tag-purple','Matcon':'tag-green',
+    'Varejo/Farma':'tag-blue','Eletro':'tag-purple','Matcon/Bazar':'tag-green',
     'Agrovet':'tag-yellow','ICMS (DF/GO/ES/PA)':'tag-red',
     'Especiais':'tag-blue','Destilados':'tag-yellow',
     'Regras Gerais':'tag-green','Bonificações':'tag-red'
