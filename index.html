@@ -640,7 +640,7 @@ body.dark .banner-rules{border-top-color:rgba(255,255,255,.15)}
             <thead><tr><th>Categoria</th><th>Regra</th><th>Observações</th></tr></thead>
             <tbody>
               <tr><td>Cabos (Lúcio)</td><td class="mono">7% mín.</td><td>MC mínima 7%</td></tr>
-              <tr><td>Cabos (Lúcio) — FIO/CABO saindo da Filial 1 para GO, PA, ES e DF</td><td class="mono">12% mín.</td><td>MC mínima 12%, independente do valor</td></tr>
+              <tr><td>Cabos (Lúcio) — saindo da Filial 1 para GO, PA, ES e DF</td><td class="mono">12% mín.</td><td>MC mínima 12%, independente do valor</td></tr>
               <tr><td><strong>Demais Fornecedores (Eletro)</strong></td><td class="mono">5% / 6%</td><td>
                 MC orçada <strong>abaixo</strong> do normal → até 1,5% abaixo do orçamento<br>
                 Limite mín.: <span style="color:#2563EB;font-weight:700">5%</span> UF normal · <span style="color:#DC2626;font-weight:700">6%</span> UF ICMS<br>
@@ -810,7 +810,7 @@ function getMcMinima(catOverride){
   const SP = RULES.special||{};
   const DEST = RULES.destilados||{};
   if (cat==='cabos') {
-    // FIO/CABO saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): 12% independente do valor
+    // Saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): 12% independente do valor
     if (icms) return {mc:SP.cabos_icms??12, rule:`Cabos (Lúcio) — saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): MC mínima ${SP.cabos_icms??12}%, independente do valor`};
     return {mc:SP.cabos??7, rule:`Cabos (Lúcio): MC mínima ${SP.cabos??7}%`};
   }
@@ -907,8 +907,8 @@ function getAlerts(){
   if(cat==='unilever') alerts.push({type:'yellow',icon:'🟡',title:'Negociação Unilever',body:'Quando a observação contiver "MD", a margem acordada é no mínimo 6%. Alinhamento com Perin/Josimar obrigatório.'});
   if(cat==='samsung') alerts.push({type:'yellow',icon:'🟡',title:'Fornecedor Samsung',body:'UFs normais: MC mín. 5% | UFs ICMS: MC mín. 6%.'});
   if(cat==='cabos') alerts.push({type:'red',icon:'🔴',title:'Cabos (Lúcio)',body: icms
-    ? 'FIO/CABO saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): MC mínima de 12%, independente do valor.'
-    : 'MC mínima de 7%. FIO/CABO saindo da Filial 1 para GO, PA, ES ou DF (UFs geradoras de crédito): MC mínima de 12%, independente do valor.'});
+    ? 'Saindo da Filial 1 para UF geradora de crédito (GO, PA, ES, DF): MC mínima de 12%, independente do valor.'
+    : 'MC mínima de 7%. Saindo da Filial 1 para GO, PA, ES ou DF (UFs geradoras de crédito): MC mínima de 12%, independente do valor.'});
   if(cat==='telefonia') alerts.push({type:'blue',icon:'ℹ️',title:'Demais Fornecedores (Eletro)',body:'MC orçada abaixo do normal: pode chegar até 1,5% abaixo do orçamento. Mínimo: 5% UF normal / 6% UF ICMS.'});
   if(dir==='agrovet'&&val>0&&val<10000) alerts.push({type:'blue',icon:'ℹ️',title:'Agrovet — Negociação abaixo de R$10k',body:'Exclusivamente para itens Agrovet. Se misturar com Matcon/Bazar, seguir a regra normal.'});
   if(mcOrcada>0&&val>0){
@@ -1953,7 +1953,7 @@ function filterSearch(){
     {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet PMR ≥60d R$20k–R$49k',mc:'12%',text:'MC mínima 12%.'},
     {cat:'ICMS (DF/GO/ES/PA)',title:'Matcon/Bazar/Agrovet PMR ≥60d < R$20k',mc:'13%',text:'MC mínima 13%.'},
     {cat:'Especiais',title:'Cabos (Lúcio)',mc:'7%',text:'MC mínima 7%.'},
-    {cat:'Especiais',title:'Cabos (Lúcio) — Filial 1 → GO, PA, ES, DF',mc:'12%',text:'FIO/CABO saindo da Filial 1 para os estados geradores de crédito GO, PA, ES e DF: MC mínima 12%, independente do valor.'},
+    {cat:'Especiais',title:'Cabos (Lúcio) — Filial 1 → GO, PA, ES, DF',mc:'12%',text:'Saindo da Filial 1 para os estados geradores de crédito GO, PA, ES e DF: MC mínima 12%, independente do valor.'},
     {cat:'Especiais',title:'Amaciantes CIF',mc:'7%',text:'MC mínima 7% CIF. UFs ICMS: 8%.'},
     {cat:'Especiais',title:'Amaciantes FOB',mc:'5%',text:'MC mínima 5% FOB. UFs ICMS: 8%.'},
     {cat:'Especiais',title:'Detergente Líquido CIF',mc:'7%',text:'MC mínima 7%. UFs ICMS: 8%.'},
@@ -2132,7 +2132,7 @@ const APROVADORES = [
   {nome:'Josimar / Pamela',area:'Todas as Diretorias',regras:['Negociações com orçamento negativo','Itens em PME com orçamento negativo','Situações fora dos parâmetros normais'],contato:'Alinhamento prévio obrigatório'},
   {nome:'Perin / Josimar',area:'Unilever',regras:['Negociações Unilever com "MD" na observação','MC acordada mínima de 6%'],contato:'Alinhamento interno Unilever'},
   {nome:'Wesley / Gustavo / Gabrielle',area:'Destilados',regras:['Compradores responsáveis pela aprovação de Destilados','MC mínima geral 6%'],contato:'Aprovação conforme sugestão de compras'},
-  {nome:'Lúcio',area:'Cabos',regras:['MC mínima de 7%','FIO/CABO saindo da Filial 1 para GO, PA, ES e DF: MC mínima de 12%, independente do valor'],contato:'Responsável da categoria Cabos'},
+  {nome:'Lúcio',area:'Cabos',regras:['MC mínima de 7%','Saindo da Filial 1 para GO, PA, ES e DF: MC mínima de 12%, independente do valor'],contato:'Responsável da categoria Cabos'},
 ];
 
 function renderAprovadores(){
